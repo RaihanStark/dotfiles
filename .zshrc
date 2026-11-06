@@ -110,7 +110,7 @@ vault-open() {
   mkdir -p "$HOME/vault"
   echo "🔑 Unlocking vault with cryptsetup..."
   if sudo cryptsetup open --type tcrypt --veracrypt "$container" vault; then
-    sudo mount /dev/mapper/vault "$HOME/vault" && \
+    sudo mount -o uid="$(id -u)",gid="$(id -g)" /dev/mapper/vault "$HOME/vault" && \
     echo "✅ Vault mounted at ~/vault (0% idle CPU)"
   fi
 }

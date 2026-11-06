@@ -24,6 +24,7 @@ return {
         dependencies = { "williamboman/mason.nvim" },
         opts = {
             ensure_installed = {
+                "clangd",  -- C / C++
                 "lua_ls",  -- Lua
                 "ts_ls",   -- TypeScript / JavaScript / React
                 "pyright", -- Python
@@ -80,7 +81,20 @@ return {
                 },
             })
 
-            local servers = { "lua_ls", "ts_ls", "pyright", "gopls", "svelte", "html", "cssls", "jsonls" }
+            -- C / C++ configuration (clangd)
+            vim.lsp.config("clangd", {
+                cmd = {
+                    "clangd",
+                    "--background-index",
+                    "--clang-tidy",
+                    "--header-insertion=iwyu",
+                    "--completion-style=detailed",
+                    "--function-arg-placeholders",
+                    "--fallback-style=llvm",
+                },
+            })
+
+            local servers = { "clangd", "lua_ls", "ts_ls", "pyright", "gopls", "svelte", "html", "cssls", "jsonls" }
 
             -- Enable configured servers natively
             for _, server in ipairs(servers) do
@@ -111,6 +125,8 @@ return {
                         vim.tbl_extend("force", opts, { desc = "Code actions" }))
                     vim.keymap.set("n", "gr", vim.lsp.buf.references,
                         vim.tbl_extend("force", opts, { desc = "Show references" }))
+                    vim.keymap.set("n", "<leader>ch", "<cmd>ClangdSwitchSourceHeader<CR>",
+                        vim.tbl_extend("force", opts, { desc = "Switch between C/C++ Header and Source" }))
                 end,
             })
         end,
@@ -183,6 +199,8 @@ return {
         cmd = { "ConformInfo" },
         opts = {
             formatters_by_ft = {
+                c = { "clang-format" },
+                cpp = { "clang-format" },
                 lua = { "stylua" },
                 javascript = { "prettier" },
                 typescript = { "prettier" },

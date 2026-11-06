@@ -153,8 +153,8 @@ end)
 ---------------------
 
 -- Set programs that you use
-local terminal    = "footclient"
-local fileManager = "sh -c 'footclient -a foot-yazi yazi || foot -a foot-yazi yazi'"
+local terminal    = "sh -c 'footclient -N || foot'"
+local fileManager = "sh -c 'footclient -N -a foot-yazi yazi || foot -a foot-yazi yazi'"
 local menu        = "pkill -x fuzzel || fuzzel"
 local browser     = "firefox"
 
@@ -169,8 +169,12 @@ local browser     = "firefox"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function()
+    hl.exec_cmd("dunst")
+    hl.exec_cmd("systemctl --user start foot-server.socket")
     hl.exec_cmd("waybar")
     hl.exec_cmd("udiskie")
+    hl.exec_cmd("/home/han/.config/hypr/wallpaper.sh")
+    hl.exec_cmd("/home/han/.config/hypr/osd.sh sync-leds")
 end)
 
 
@@ -203,6 +207,9 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 -- GTK apps read ~/.config/gtk-3.0 / gtk-4.0 plus the portal's dark preference
 hl.env("GTK_THEME", "Adwaita:dark")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+
+-- Hardware video acceleration (Intel UHD 620 Gen9)
+hl.env("LIBVA_DRIVER_NAME", "iHD")
 
 
 -----------------------
@@ -272,33 +279,31 @@ hl.config({
     },
 })
 
--- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
-hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
-hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
-hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
-hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
-hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
-
--- Default springs
-hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
-
-hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
+-- Animations disabled for zero latency and power savings
+-- To re-enable, set animations.enabled = true above and uncomment curves/animations below:
+-- hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+-- hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
+-- hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
+-- hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
+-- hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
+-- hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
+-- hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
+-- hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+-- hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
+-- hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
+-- hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
+-- hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
+-- hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
+-- hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
+-- hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+-- hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
+-- hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+-- hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
+-- hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+-- hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+-- hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
+-- hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+-- hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -348,6 +353,11 @@ hl.config({
         force_default_wallpaper = 0,    -- 0 disables the built-in random wallpapers
         disable_hyprland_logo   = true, -- pure black background, no hyprpaper needed
         background_color        = "rgba(000000ff)",
+        close_special_on_empty  = true, -- automatically close special workspace when empty
+    },
+
+    render = {
+        direct_scanout = 1, -- bypass compositor in fullscreen for zero latency
     },
 })
 
@@ -460,7 +470,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 -- Foot scratchpad terminal (Fn+F12 / Favorite function, plus Super+F12)
 hl.workspace_rule({
     workspace = "special:scratchpad",
-    on_created_empty = "sh -c 'footclient -a foot-scratchpad || foot -a foot-scratchpad'",
+    on_created_empty = "sh -c 'footclient -N -a foot-scratchpad || foot -a foot-scratchpad'",
 })
 hl.bind("XF86Favorites", hl.dsp.workspace.toggle_special("scratchpad"))
 hl.bind(mainMod .. " + F12", hl.dsp.workspace.toggle_special("scratchpad"))
@@ -468,7 +478,7 @@ hl.bind(mainMod .. " + F12", hl.dsp.workspace.toggle_special("scratchpad"))
 -- Taskwarrior TUI scratchpad (Fn+F9 / Settings / Tools, plus Super+F9) & Quick Inbox (Super+T)
 hl.workspace_rule({
     workspace = "special:todo",
-    on_created_empty = "sh -c 'footclient -a foot-todo taskwarrior-tui || foot -a foot-todo taskwarrior-tui'",
+    on_created_empty = "sh -c 'footclient -N -a foot-todo taskwarrior-tui || foot -a foot-todo taskwarrior-tui'",
 })
 hl.bind("XF86Tools", hl.dsp.workspace.toggle_special("todo"))
 hl.bind("XF86NotificationCenter", hl.dsp.workspace.toggle_special("todo"))

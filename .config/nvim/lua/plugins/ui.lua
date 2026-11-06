@@ -63,6 +63,7 @@ return {
                 { "<leader>g", group = "Git / Neogit" },
                 { "<leader>c", group = "Code Actions" },
                 { "<leader>r", group = "Rename / Refactor" },
+                { "<leader>m", group = "Markdown" },
             },
         },
         keys = {
