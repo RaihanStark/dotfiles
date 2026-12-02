@@ -19,6 +19,7 @@ message/rfc822=userapp-Thunderbird-PQOEX3.desktop
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-IY8CX3.desktop
 inode/directory=yazi.desktop
 x-scheme-handler/ytmd=net.venipa.ytmdesktop.desktop
+x-scheme-handler/anytype=anytype.desktop
 
 [Added Associations]
 image/png=imv.desktop;firefox.desktop;

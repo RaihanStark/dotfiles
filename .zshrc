@@ -60,6 +60,7 @@ bindkey '^[[F'  end-of-line
 export EDITOR=nvim
 export BAT_THEME="Catppuccin Mocha"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export MANROFFOPT="-c"
 
 # fzf, themed to the shared palette
 export FZF_DEFAULT_OPTS="

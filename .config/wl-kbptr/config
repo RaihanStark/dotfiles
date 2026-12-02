@@ -1,0 +1,16 @@
+# wl-kbptr — complimentary fast pointer teleport for TrackPoint
+
+[general]
+# Single-step tile teleport: type 2 letters and immediately return control to TrackPoint
+modes=tile
+cancellation_status_code=0
+
+[mode_tile]
+label_color=#ffe600ff
+label_select_color=#00e5ffff
+unselectable_bg_color=#00000028
+selectable_bg_color=#00000048
+selectable_border_color=#ffffff22
+label_font_family=JetBrainsMono Nerd Font Bold
+label_font_size=11 38% 40
+label_symbols=abcdefghijklmnopqrstuvwxyz

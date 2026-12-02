@@ -1,0 +1,2 @@
+# Use Hyprland's Dunst OSD script when swiping volume on AirPods stems
+volume_osd_command = ["/home/han/.config/hypr/osd.sh", "vol-show"]

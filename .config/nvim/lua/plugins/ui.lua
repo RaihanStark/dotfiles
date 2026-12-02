@@ -38,9 +38,15 @@ return {
                 },
                 filesystem = {
                     filtered_items = {
-                        visible = true,
+                        visible = false,
                         hide_dotfiles = false,
                         hide_gitignored = false,
+                        hide_by_name = {
+                            ".git",
+                            "node_modules",
+                            ".venv",
+                            "__pycache__",
+                        },
                     },
                     follow_current_file = {
                         enabled = true,
@@ -61,7 +67,9 @@ return {
                 -- Group descriptions for your leader keymaps
                 { "<leader>f", group = "Find / Telescope" },
                 { "<leader>g", group = "Git / Neogit" },
-                { "<leader>c", group = "Code Actions" },
+                { "<leader>c", group = "Code / Format" },
+                { "<leader>l", group = "LSP" },
+                { "<leader>d", group = "Debug" },
                 { "<leader>r", group = "Rename / Refactor" },
                 { "<leader>m", group = "Markdown" },
             },

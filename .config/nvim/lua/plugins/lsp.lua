@@ -1,11 +1,30 @@
 -- ============================================================================
--- LSP, AUTOCOMPLETION, AND FORMATTING (NATIVE NEOVIM 0.11+ API)
+-- LSP, AUTOCOMPLETION, AND FORMATTING (NATIVE NEOVIM 0.11/0.12+ API)
 -- ============================================================================
 
+--- Find a project-local Python virtualenv (e.g. .venv/bin/python) for Pyright
+local function find_python_venv(root_dir)
+    if not root_dir or root_dir == "" then
+        return nil
+    end
+    local candidates = {
+        root_dir .. "/.venv/bin/python",
+        root_dir .. "/venv/bin/python",
+        root_dir .. "/backend/.venv/bin/python",
+    }
+    for _, path in ipairs(candidates) do
+        if vim.uv.fs_stat(path) then
+            return path
+        end
+    end
+    return nil
+end
+
 return {
-    -- Mason (Manages LSPs, linters, and formatters)
+    -- Mason (Manages LSPs, linters, and formatters; loaded early so Mason bin is in PATH)
     {
-        "williamboman/mason.nvim",
+        "mason-org/mason.nvim",
+        lazy = false,
         cmd = "Mason",
         opts = {
             ui = {
@@ -18,61 +37,131 @@ return {
         },
     },
 
-    -- Mason LSP Config (Ensures servers are installed)
+    -- Mason LSP Config (Ensures LSP servers are installed)
     {
-        "williamboman/mason-lspconfig.nvim",
-        dependencies = { "williamboman/mason.nvim" },
+        "mason-org/mason-lspconfig.nvim",
+        dependencies = { "mason-org/mason.nvim" },
         opts = {
             ensure_installed = {
                 "clangd",  -- C / C++
                 "lua_ls",  -- Lua
                 "ts_ls",   -- TypeScript / JavaScript / React
-                "pyright", -- Python
+                "pyright", -- Python type checking
+                "ruff",    -- Python fast linting & formatting
                 "gopls",   -- Go
-                "svelte",  -- Svelte
-                "html",    -- HTML
+                "svelte",      -- Svelte 5
+                "tailwindcss", -- Tailwind CSS
+                "html",        -- HTML
                 "cssls",   -- CSS
                 "jsonls",  -- JSON
             },
-            automatic_installation = true,
+            automatic_enable = false, -- We enable explicitly below via vim.lsp.enable
         },
     },
 
-    -- Native LSP Configuration (Using Modern vim.lsp.config & vim.lsp.enable)
+    -- Auto-install formatters (Prettier, Stylua, etc.) via Mason
+    {
+        "WhoIsSethDaniel/mason-tool-installer.nvim",
+        dependencies = { "mason-org/mason.nvim" },
+        opts = {
+            ensure_installed = {
+                "prettier",
+                "stylua",
+                "ruff",
+            },
+            run_on_start = true,
+        },
+    },
+
+    -- Native LSP Configuration (Modern vim.lsp.config & vim.lsp.enable)
     {
         "neovim/nvim-lspconfig",
         dependencies = {
-            "williamboman/mason.nvim",
-            "williamboman/mason-lspconfig.nvim",
+            "mason-org/mason.nvim",
+            "mason-org/mason-lspconfig.nvim",
             "hrsh7th/cmp-nvim-lsp",
         },
         config = function()
-            -- Merge default client capabilities with cmp capabilities
+            -- Clean diagnostic presentation
+            vim.diagnostic.config({
+                virtual_text = { spacing = 2, prefix = "●" },
+                severity_sort = true,
+                float = { border = "rounded", source = true },
+            })
+
             local capabilities = vim.tbl_deep_extend(
                 "force",
                 vim.lsp.protocol.make_client_capabilities(),
                 require("cmp_nvim_lsp").default_capabilities()
             )
 
-            -- Enable dynamicRegistration for file watching (crucial on Linux so gopls
-            -- and other servers detect file changes across the project/package)
             capabilities.workspace = capabilities.workspace or {}
             capabilities.workspace.didChangeWatchedFiles = {
                 dynamicRegistration = true,
             }
 
-            -- Set global defaults for all LSP servers
+            -- Global defaults for all LSP servers
             vim.lsp.config("*", {
                 capabilities = capabilities,
             })
 
-            -- Go-specific configuration (gopls)
+            -- Python (pyright) with automatic .venv discovery
+            vim.lsp.config("pyright", {
+                before_init = function(_, config)
+                    local venv_python = find_python_venv(config.root_dir)
+                    if venv_python then
+                        config.settings = config.settings or {}
+                        config.settings.python = config.settings.python or {}
+                        config.settings.python.pythonPath = venv_python
+                    end
+                end,
+                settings = {
+                    python = {
+                        analysis = {
+                            autoSearchPaths = true,
+                            useLibraryCodeForTypes = true,
+                            diagnosticMode = "openFilesOnly",
+                        },
+                    },
+                },
+            })
+
+            -- Python (ruff) — let pyright handle hover so they don't clash
+            vim.lsp.config("ruff", {
+                on_attach = function(client)
+                    client.server_capabilities.hoverProvider = false
+                end,
+            })
+
+            -- Lua (lua_ls) — recognize Neovim `vim` global
+            vim.lsp.config("lua_ls", {
+                settings = {
+                    Lua = {
+                        runtime = { version = "LuaJIT" },
+                        diagnostics = { globals = { "vim" } },
+                        workspace = { checkThirdParty = false },
+                        telemetry = { enable = false },
+                    },
+                },
+            })
+
+            -- Svelte 5 (notify svelteserver when TS/JS files change)
+            vim.lsp.config("svelte", {
+                on_attach = function(client)
+                    vim.api.nvim_create_autocmd("BufWritePost", {
+                        pattern = { "*.js", "*.ts" },
+                        callback = function(ctx)
+                            client:notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
+                        end,
+                    })
+                end,
+            })
+
+            -- Go (gopls)
             vim.lsp.config("gopls", {
                 settings = {
                     gopls = {
-                        analyses = {
-                            unusedparams = true,
-                        },
+                        analyses = { unusedparams = true },
                         staticcheck = true,
                         completeUnimported = true,
                         usePlaceholders = true,
@@ -81,7 +170,7 @@ return {
                 },
             })
 
-            -- C / C++ configuration (clangd)
+            -- C / C++ (clangd)
             vim.lsp.config("clangd", {
                 cmd = {
                     "clangd",
@@ -94,9 +183,20 @@ return {
                 },
             })
 
-            local servers = { "clangd", "lua_ls", "ts_ls", "pyright", "gopls", "svelte", "html", "cssls", "jsonls" }
+            local servers = {
+                "clangd",
+                "lua_ls",
+                "ts_ls",
+                "pyright",
+                "ruff",
+                "gopls",
+                "svelte",
+                "tailwindcss",
+                "html",
+                "cssls",
+                "jsonls",
+            }
 
-            -- Enable configured servers natively
             for _, server in ipairs(servers) do
                 vim.lsp.enable(server)
             end
@@ -106,6 +206,7 @@ return {
                 vim.cmd("lsp restart")
             end, { desc = "Restart LSP servers" })
             vim.keymap.set("n", "<leader>lr", "<cmd>lsp restart<CR>", { desc = "Restart LSP" })
+            vim.keymap.set("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
 
             -- Global LSP Keymaps (triggered when an LSP attaches to a buffer)
             vim.api.nvim_create_autocmd("LspAttach", {
@@ -197,6 +298,15 @@ return {
         "stevearc/conform.nvim",
         event = { "BufWritePre" },
         cmd = { "ConformInfo" },
+        keys = {
+            {
+                "<leader>cf",
+                function()
+                    require("conform").format({ async = true, lsp_format = "fallback" })
+                end,
+                desc = "Format buffer",
+            },
+        },
         opts = {
             formatters_by_ft = {
                 c = { "clang-format" },
@@ -207,15 +317,15 @@ return {
                 javascriptreact = { "prettier" },
                 typescriptreact = { "prettier" },
                 svelte = { "prettier" },
-                python = { "black" },
+                python = { "ruff_organize_imports", "ruff_format" },
                 go = { "gofmt" },
                 html = { "prettier" },
                 css = { "prettier" },
                 json = { "prettier" },
             },
             format_on_save = {
-                timeout_ms = 500,
-                lsp_fallback = true,
+                timeout_ms = 1000,
+                lsp_format = "fallback",
             },
         },
     },

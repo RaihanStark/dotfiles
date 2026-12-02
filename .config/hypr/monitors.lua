@@ -3,14 +3,14 @@
 hl.monitor({
     output = "eDP-1",
     mode = "1920x1080@60.01",
-    position = "3840x2160",
+    position = "0x1080",
     scale = 1.0,
     vrr = 0
 })
 hl.monitor({
     output = "DP-1",
     mode = "1920x1080@120.0",
-    position = "3840x1080",
+    position = "0x0",
     scale = 1,
     vrr = 0
 })

@@ -32,7 +32,7 @@ return {
             -- Mason integration for DAP adapters (e.g. codelldb)
             {
                 "jay-babu/mason-nvim-dap.nvim",
-                dependencies = { "williamboman/mason.nvim" },
+                dependencies = { "mason-org/mason.nvim" },
                 opts = {
                     ensure_installed = { "codelldb" },
                     automatic_installation = true,

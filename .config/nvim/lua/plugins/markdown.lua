@@ -1,21 +1,59 @@
 -- ============================================================================
--- Markdown Preview & In-Buffer Image Rendering
+-- Treesitter (Neovim 0.12 Native `main` branch), Markdown Preview & Images
 -- ============================================================================
 
+local ts_parsers = {
+    "bash",
+    "c",
+    "cpp",
+    "css",
+    "go",
+    "html",
+    "javascript",
+    "json",
+    "lua",
+    "markdown",
+    "markdown_inline",
+    "python",
+    "sql",
+    "svelte",
+    "toml",
+    "tsx",
+    "typescript",
+    "vim",
+    "vimdoc",
+}
+
 return {
-    -- 1. Treesitter (Required for parsing Markdown structure & code blocks)
+    -- 1. Treesitter (Neovim 0.12 compatible `main` branch)
     {
         "nvim-treesitter/nvim-treesitter",
-        branch = "master",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
-        event = { "BufReadPost", "BufNewFile" },
-        cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
-        opts = {
-            ensure_installed = { "c", "cpp", "markdown", "markdown_inline", "lua", "vim", "vimdoc" },
-            highlight = { enable = true },
-        },
-        config = function(_, opts)
-            require("nvim-treesitter.configs").setup(opts)
+        config = function()
+            local ts = require("nvim-treesitter")
+            ts.setup({})
+
+            -- Install missing parsers in background
+            local installed = {}
+            for _, lang in ipairs(ts.get_installed()) do
+                installed[lang] = true
+            end
+            local missing = vim.tbl_filter(function(lang)
+                return not installed[lang]
+            end, ts_parsers)
+            if #missing > 0 then
+                ts.install(missing)
+            end
+
+            -- Enable native Neovim 0.12 Treesitter highlighting & indentation
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("RehearseTreesitter", { clear = true }),
+                callback = function(args)
+                    pcall(vim.treesitter.start, args.buf)
+                end,
+            })
         end,
     },
 
@@ -31,7 +69,6 @@ return {
                 if vim.env.KITTY_PID or term:find("kitty") or vim.env.GHOSTTY_RESOURCES_DIR or term:find("ghostty") then
                     return "kitty"
                 end
-                -- foot terminal natively supports Sixel graphics protocol
                 return "sixel"
             end)(),
             integrations = {
