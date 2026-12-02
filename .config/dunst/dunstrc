@@ -29,7 +29,7 @@
     progress_bar_max_width = 380
     highlight = "#ffffff"
 
-    font = JetBrainsMono Nerd Font 10
+    font = Terminus 12
     line_height = 2
     markup = full
     format = "<b>%s</b>\n%b"

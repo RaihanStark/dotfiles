@@ -4,14 +4,18 @@
     min-height: 0;
     margin: 0;
     padding: 0;
-    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace;
     font-size: 12px;
 }
 
 window#waybar {
     background-color: #000000;
     color: #ffffff;
-    border-bottom: 2px solid #282828;
+    border-bottom: none;
+}
+
+window#waybar.laptop * {
+    font-size: 16px;
 }
 
 #custom-dwm-layout {
@@ -100,7 +104,7 @@ window#waybar {
     background-color: #ffffff;
     color: #000000;
     padding: 0 10px;
-    font-weight: 900;
+    font-weight: normal;
     margin-left: 6px;
 }
 
