@@ -1,0 +1,68 @@
+/* Thunderbird — High-Contrast Suckless Monochrome Theme */
+
+* {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root {
+    --lwt-accent-color: #000000 !important;
+    --lwt-text-color: #ffffff !important;
+    --toolbar-bgcolor: #000000 !important;
+    --toolbar-color: #ffffff !important;
+    --toolbar-field-background-color: #000000 !important;
+    --toolbar-field-color: #ffffff !important;
+    --toolbar-field-border-color: #333333 !important;
+    --tree-view-bg: #000000 !important;
+    --tree-view-color: #d0d0d0 !important;
+    --layout-background-0: #000000 !important;
+    --layout-background-1: #000000 !important;
+    --layout-background-2: #0a0a0a !important;
+    --layout-color-0: #ffffff !important;
+    --layout-color-1: #d0d0d0 !important;
+    --layout-color-2: #888888 !important;
+    --splitter-color: #282828 !important;
+    --selected-item-color: #ffffff !important;
+    --selected-item-text-color: #000000 !important;
+    --treeitem-background-selected: #ffffff !important;
+    --treeitem-text-selected: #000000 !important;
+    --treeitem-background-hover: #1a1a1a !important;
+    --color-surface-base: #000000 !important;
+    --color-surface-lower: #000000 !important;
+    --color-surface-raised: #0a0a0a !important;
+    --color-surface-border: #282828 !important;
+    --color-ink-primary: #ffffff !important;
+    --color-ink-secondary: #aaaaaa !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+}
+
+/* Pure black chrome & crisp 1px dividers */
+#navigation-toolbox,
+#tabs-toolbar,
+#unifiedToolbar,
+#spacesToolbar,
+#folderPane,
+#threadPane,
+#messageHeader,
+#status-bar {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #282828 !important;
+}
+
+/* Active tab: inverted white-on-black (matches Waybar & qutebrowser) */
+.tabmail-tab[selected="true"] .tab-background,
+.tabmail-tab[selected="true"] {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+.tabmail-tab[selected="true"] .tab-label {
+    color: #000000 !important;
+}
+
+/* Unread messages crisp white bold */
+tr[is="thread-row"].unread {
+    color: #ffffff !important;
+    font-weight: bold !important;
+}

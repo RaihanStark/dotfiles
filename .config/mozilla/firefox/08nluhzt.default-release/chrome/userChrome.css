@@ -1,0 +1,187 @@
+/* Firefox — qutebrowser-style Suckless Monochrome UI */
+
+* {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root {
+    --tab-min-height: 22px !important;
+    --tab-block-margin: 0px !important;
+    --toolbar-bgcolor: #000000 !important;
+    --toolbar-color: #ffffff !important;
+    --lwt-accent-color: #000000 !important;
+    --lwt-text-color: #ffffff !important;
+    --toolbar-field-background-color: #000000 !important;
+    --toolbar-field-color: #ffffff !important;
+    --toolbar-field-border-color: #282828 !important;
+    --toolbar-field-focus-background-color: #000000 !important;
+    --toolbar-field-focus-color: #ffffff !important;
+    --toolbar-field-focus-border-color: #ffffff !important;
+    --toolbarbutton-hover-background: #222222 !important;
+    --toolbarbutton-active-background: #333333 !important;
+    --arrowpanel-background: #000000 !important;
+    --arrowpanel-color: #ffffff !important;
+    --arrowpanel-border-color: #333333 !important;
+    --urlbar-height: 24px !important;
+    --urlbar-min-height: 24px !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+}
+
+/* Pure black navigator toolbox */
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+#navigator-toolbox {
+    border-bottom: 1px solid #282828 !important;
+}
+
+/* Hide window controls & tab spacers (tiling WM handles windows) */
+.titlebar-buttonbox-container,
+.titlebar-spacer,
+#alltabs-button,
+#tabs-newtab-button,
+#new-tab-button {
+    display: none !important;
+}
+
+/* --- qutebrowser-style flat 1-line tab bar --- */
+#tabbrowser-tabs {
+    min-height: 22px !important;
+    --tab-min-height: 22px !important;
+}
+
+.tabbrowser-tab {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+}
+
+.tab-background {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #000000 !important;
+    border-right: 1px solid #1a1a1a !important;
+    outline: none !important;
+}
+
+.tab-content {
+    padding: 0 8px !important;
+}
+
+.tab-label {
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+    font-size: 13px !important;
+    color: #777777 !important;
+}
+
+/* Active tab: inverted white-on-black (matches Waybar & qutebrowser) */
+.tabbrowser-tab[selected="true"] .tab-background {
+    background-color: #ffffff !important;
+    border-right: 1px solid #ffffff !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-label {
+    color: #000000 !important;
+    font-weight: bold !important;
+}
+
+/* Hide favicons & close buttons until hovered for clean qutebrowser look */
+.tab-icon-image,
+.tab-icon-stack {
+    display: none !important;
+}
+
+.tab-close-button {
+    display: none !important;
+}
+
+.tabbrowser-tab:hover .tab-close-button {
+    display: flex !important;
+}
+
+/* --- Ultra-slim command/URL bar --- */
+#nav-bar {
+    min-height: 26px !important;
+    max-height: 26px !important;
+    padding: 0 4px !important;
+    border-top: 1px solid #1a1a1a !important;
+}
+
+#urlbar-container {
+    --urlbar-container-height: 24px !important;
+    padding: 0 !important;
+    margin: 0 4px !important;
+}
+
+#urlbar {
+    --urlbar-height: 22px !important;
+    --urlbar-toolbar-height: 24px !important;
+    top: 0 !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+    font-size: 13px !important;
+}
+
+#urlbar-background {
+    background-color: #000000 !important;
+    border: 1px solid #222222 !important;
+}
+
+#urlbar[focused="true"] #urlbar-background {
+    border: 1px solid #ffffff !important;
+}
+
+#urlbar-input {
+    color: #ffffff !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+    font-size: 13px !important;
+}
+
+/* Hide noisy URL bar badges (keep Bitwarden & extension icons visible!) */
+#tracking-protection-icon-container,
+#identity-box,
+#star-button-box,
+#reader-mode-button,
+#picture-in-picture-button,
+#firefox-view-button {
+    display: none !important;
+}
+
+/* Compact toolbar buttons (keeps Bitwarden, uBlock, back/forward crisp) */
+:root {
+    --toolbarbutton-inner-padding: 3px !important;
+    --toolbarbutton-outer-padding: 1px !important;
+}
+
+toolbarbutton.toolbarbutton-1 {
+    padding: 0 1px !important;
+    margin: 0 !important;
+}
+
+/* URL bar dropdown completion — pure black & white */
+.urlbarView {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid #333333 !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+    font-size: 13px !important;
+}
+
+.urlbarView-row[selected] {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Bookmarks bar if enabled */
+#PersonalToolbar {
+    min-height: 22px !important;
+    font-family: "Terminus", "JetBrainsMono Nerd Font", monospace !important;
+    font-size: 12px !important;
+}
