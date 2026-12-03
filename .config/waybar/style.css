@@ -14,8 +14,11 @@ window#waybar {
     border-bottom: none;
 }
 
-window#waybar.laptop * {
-    font-size: 16px;
+window#waybar.laptop,
+window#waybar.laptop *,
+window#laptop,
+window#laptop * {
+    font-size: 14px;
 }
 
 #custom-dwm-layout {
